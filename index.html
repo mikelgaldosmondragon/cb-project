@@ -84,7 +84,6 @@ header {
   height: 84px;
 }
 h1,
-.actions,
 .turns,
 .row,
 nav,
@@ -106,10 +105,7 @@ h1 svg {
   height: 37px;
   stroke: none;
 }
-.actions {
-  gap: 12px;
-}
-.actions button,
+#save,
 .turns button {
   border: 1px solid #dddfe6;
   border-radius: 10px;
@@ -411,7 +407,6 @@ output {
   font-weight: 620;
 }
 @media (hover: hover) {
-  .actions button:hover,
   .turns button:hover,
   .choice[aria-pressed="false"]:hover {
     background: #eeeff5;
@@ -482,21 +477,11 @@ output {
     width: 30px;
     height: 30px;
   }
-  .actions {
-    gap: 8px;
-  }
-  .actions button {
+  #save {
     height: 37px;
     padding: 0 12px;
     font-size: 13px;
     gap: 7px;
-  }
-  #random {
-    width: 37px;
-    padding: 0;
-  }
-  #random span {
-    display: none;
   }
   main {
     width: min(92vw, 510px);
@@ -615,14 +600,9 @@ output {
    </svg>
    CB Project
   </h1>
-  <div class="actions">
-   <button id="random" aria-label="Randomize" title="Randomize appearance">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h2c7 0 7 12 14 12h2m-3-3 3 3-3 3M3 18h2q3 0 5-3.2M14 9q2-3 5-3h2m-3-3 3 3-3 3"/></svg><span>Randomize</span>
-   </button>
    <button id="save">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3q0 2 2 2h12q2 0 2-2v-3"/></svg>Save PNG
    </button>
-  </div>
  </div>
 </header>
 <main>
@@ -5299,21 +5279,6 @@ $('#cheeks').onchange = (e) => {
 };
 $('.segments').onchange = (e) => {
   avatar.gender = e.target.value;
-};
-$('#random').onclick = () => {
-  for (const kind of Object.keys(names)) {
-    avatar[kind] = Math.floor(Math.random() * names[kind].length);
-  }
-  for (const kind of Object.keys(palettes)) {
-    avatar[kind + 'Color'] = Math.floor(Math.random() * Object.keys(palettes[kind]).length);
-  }
-  for (const key of ['height', 'fullness']) updateSlider(key, Math.round(Math.random() * 100));
-  hairMaterial.color.set(color('hair'));
-  changeHair();
-  updateShirt();
-  faceDirty = true;
-  selectButtons();
-  faceForward();
 };
 showOptions();
 scene.background = new THREE.Color(0xffffff);
