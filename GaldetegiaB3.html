@@ -1,0 +1,1949 @@
+<!DOCTYPE html>
+<html lang="eu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Galdetegia — Bikote Profila</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800;900&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --c-cream: #F4F1DE;
+      --c-sage: #E3F2C2;
+      --c-amber: #F5C271;
+      --c-orange: #F28D35;
+      --c-coral: #F27244;
+      --c-red: #F25050;
+      --c-black: #121212;
+      --c-white: #FFFFFF;
+
+      --glass-bg: rgba(255, 255, 255, 0.28);
+      --glass-bg-hover: rgba(255, 255, 255, 0.44);
+      --glass-bg-selected: rgba(255, 255, 255, 0.62);
+      --glass-border: rgba(255, 255, 255, 0.52);
+      --glass-shadow: 0 24px 60px rgba(18, 18, 18, 0.14);
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --scroll-progress: 0;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-snap-type: y proximity;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+    }
+
+    body {
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--c-black);
+      background-color: var(--c-cream);
+      overflow-x: hidden;
+      line-height: 1.35;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ============================================================
+       PARALLAX BACKGROUND LAYERS
+       Layer 1: Locked vivid gradient mood layers (cross-fade by section)
+       Layer 2: Animated + scroll-parallaxed glowing blurs & blobs
+       Layer 3: Visible fine paper-grain texture
+       ============================================================ */
+    .parallax-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .mood-layer {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 850ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Section 1 mood: fresh sage, warm cream, golden amber & tangerine */
+    .mood-layer--1 {
+      opacity: 1;
+      background:
+        radial-gradient(circle at 14% 18%, var(--c-sage) 0%, transparent 52%),
+        radial-gradient(circle at 86% 20%, var(--c-amber) 0%, transparent 52%),
+        radial-gradient(circle at 75% 78%, var(--c-orange) 0%, transparent 54%),
+        radial-gradient(circle at 20% 82%, var(--c-cream) 0%, transparent 55%),
+        linear-gradient(135deg, var(--c-cream) 0%, var(--c-sage) 32%, var(--c-amber) 68%, var(--c-orange) 100%);
+    }
+
+    /* Section 2 mood: deep vibrant tangerine, coral & red */
+    .mood-layer--2 {
+      background:
+        radial-gradient(circle at 16% 22%, var(--c-amber) 0%, transparent 48%),
+        radial-gradient(circle at 84% 24%, var(--c-red) 0%, transparent 52%),
+        radial-gradient(circle at 72% 76%, var(--c-coral) 0%, transparent 54%),
+        radial-gradient(circle at 22% 80%, var(--c-orange) 0%, transparent 52%),
+        linear-gradient(135deg, var(--c-amber) 0%, var(--c-orange) 36%, var(--c-coral) 70%, var(--c-red) 100%);
+    }
+
+    /* Summary mood: balanced warm editorial glow */
+    .mood-layer--3 {
+      background:
+        radial-gradient(circle at 18% 20%, var(--c-sage) 0%, transparent 50%),
+        radial-gradient(circle at 84% 22%, var(--c-coral) 0%, transparent 50%),
+        radial-gradient(circle at 50% 82%, var(--c-amber) 0%, transparent 56%),
+        linear-gradient(135deg, var(--c-cream) 0%, var(--c-amber) 40%, var(--c-orange) 75%, var(--c-coral) 100%);
+    }
+
+    body[data-mood="2"] .mood-layer--2 {
+      opacity: 1;
+    }
+
+    body[data-mood="3"] .mood-layer--3 {
+      opacity: 1;
+    }
+
+    .parallax-midground {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    /* Outer track shifts smoothly with normalized scroll progress (0..1) */
+    .orb-track {
+      position: absolute;
+      will-change: transform;
+    }
+
+    .orb-track--one {
+      top: 6vh;
+      left: -10vw;
+      transform: translate3d(0, calc(var(--scroll-progress) * 48vh), 0);
+    }
+
+    .orb-track--two {
+      top: 54vh;
+      right: -12vw;
+      transform: translate3d(0, calc(var(--scroll-progress) * -58vh), 0);
+    }
+
+    .orb-track--three {
+      top: 72vh;
+      left: 18vw;
+      transform: translate3d(calc(var(--scroll-progress) * 18vw), calc(var(--scroll-progress) * -65vh), 0);
+    }
+
+    .orb-track--four {
+      top: -8vh;
+      right: 18vw;
+      transform: translate3d(calc(var(--scroll-progress) * -16vw), calc(var(--scroll-progress) * 62vh), 0);
+    }
+
+    /* Inner soft-glow orbs (scroll-driven parallax only, idle when cursor moves for max FPS) */
+    .parallax-orb {
+      border-radius: 50%;
+    }
+
+    .parallax-orb--one {
+      width: 52vw;
+      height: 52vw;
+      min-width: 320px;
+      min-height: 320px;
+      background: radial-gradient(
+        circle,
+        rgba(227, 242, 194, 0.92) 0%,
+        rgba(227, 242, 194, 0.55) 34%,
+        rgba(227, 242, 194, 0.14) 58%,
+        rgba(227, 242, 194, 0) 76%
+      );
+    }
+
+    .parallax-orb--two {
+      width: 56vw;
+      height: 56vw;
+      min-width: 340px;
+      min-height: 340px;
+      background: radial-gradient(
+        circle,
+        rgba(242, 80, 80, 0.78) 0%,
+        rgba(242, 80, 80, 0.42) 34%,
+        rgba(242, 80, 80, 0.1) 58%,
+        rgba(242, 80, 80, 0) 76%
+      );
+    }
+
+    .parallax-orb--three {
+      width: 48vw;
+      height: 48vw;
+      min-width: 290px;
+      min-height: 290px;
+      background: radial-gradient(
+        circle,
+        rgba(245, 194, 113, 0.88) 0%,
+        rgba(245, 194, 113, 0.48) 34%,
+        rgba(245, 194, 113, 0.12) 58%,
+        rgba(245, 194, 113, 0) 76%
+      );
+    }
+
+    .parallax-orb--four {
+      width: 44vw;
+      height: 44vw;
+      min-width: 260px;
+      min-height: 260px;
+      background: radial-gradient(
+        circle,
+        rgba(242, 114, 68, 0.72) 0%,
+        rgba(242, 114, 68, 0.38) 34%,
+        rgba(242, 114, 68, 0.08) 58%,
+        rgba(242, 114, 68, 0) 76%
+      );
+    }
+
+    /* Visible tactile paper-grain overlay without costly full-screen blend pass */
+    .paper-grain {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      opacity: 0.14;
+      background-repeat: repeat;
+      background-size: 180px 180px;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='0.65'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)'/%3E%3C/svg%3E");
+    }
+
+    /* ============================================================
+       STICKY GLASS PROGRESS HEADER (4 STEPS)
+       ============================================================ */
+    .progress-header {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 960px;
+      z-index: 30;
+      padding: 12px 16px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.4);
+      border: 1px solid var(--glass-border);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 12px 34px rgba(18, 18, 18, 0.12);
+      contain: layout style paint;
+    }
+
+    .section-pills {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    @media (min-width: 780px) {
+      .section-pills {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    .section-pill {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: clamp(0.62rem, 1.02vw, 0.7rem);
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--c-black);
+      background: rgba(255, 255, 255, 0.36);
+      border: 1px solid rgba(255, 255, 255, 0.58);
+      transition: all 240ms var(--ease-out);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+    }
+
+    .section-pill:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.72);
+      transform: translateY(-1px);
+    }
+
+    .section-pill:disabled {
+      opacity: 0.52;
+      cursor: not-allowed;
+    }
+
+    .section-pill.is-active {
+      background: var(--c-black);
+      color: var(--c-white);
+      border-color: var(--c-black);
+    }
+
+    .section-pill.is-done {
+      background: var(--c-sage);
+      color: var(--c-black);
+      border-color: rgba(18, 18, 18, 0.16);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(18, 18, 18, 0.12);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--c-black), var(--c-coral), var(--c-red));
+      transition: width 300ms var(--ease-out);
+    }
+
+    /* ============================================================
+       FULL-SCREEN PARALLAX CHAPTERS
+       ============================================================ */
+    .chapters-wrap {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+    }
+
+    .chapter {
+      position: relative;
+      min-height: 100vh;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 132px 16px 56px;
+      scroll-snap-align: center;
+    }
+
+    #chapter-summary {
+      scroll-snap-align: start;
+      align-items: flex-start;
+    }
+
+    .chapter.is-hidden {
+      display: none;
+    }
+
+    /* Big parallax background numeral inside each chapter */
+    .chapter-bg-num {
+      position: absolute;
+      top: 16%;
+      right: 6vw;
+      font-size: clamp(7rem, 26vw, 18rem);
+      font-weight: 900;
+      line-height: 0.85;
+      letter-spacing: -0.06em;
+      color: rgba(255, 255, 255, 0.28);
+      pointer-events: none;
+      user-select: none;
+      z-index: 0;
+      transform: translate3d(0, var(--chapter-parallax, 0px), 0);
+      will-change: transform;
+    }
+
+    /* Pure Glassmorphism card (backdrop-filter only active near viewport, GPU-only sheen) */
+    .glass-card {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 760px;
+      padding: 28px 20px;
+      border-radius: 26px;
+      overflow: hidden;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      opacity: 0.55;
+      transform: perspective(1100px) rotateX(0deg) rotateY(0deg) translateY(28px);
+      transition: opacity 360ms var(--ease-out), transform 280ms var(--ease-out);
+      contain: layout style paint;
+    }
+
+    .chapter.is-near .glass-card {
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+    }
+
+    /* Disable transform easing during active hover so tilt tracks the cursor 1:1 */
+    .chapter.is-in-view .glass-card.is-tilting {
+      transition: opacity 360ms var(--ease-out);
+      will-change: transform;
+    }
+
+    /* Pre-painted radial sheen moved strictly with translate3d (zero gradient repaint) */
+    .glass-card::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 480px;
+      height: 480px;
+      margin: -240px 0 0 -240px;
+      border-radius: 50%;
+      pointer-events: none;
+      opacity: var(--sheen-opacity, 0);
+      background: radial-gradient(
+        circle,
+        rgba(255, 255, 255, 0.44) 0%,
+        rgba(255, 255, 255, 0.16) 36%,
+        rgba(255, 255, 255, 0) 68%
+      );
+      transform: translate3d(var(--sx, 0px), var(--sy, 0px), 0);
+      will-change: transform, opacity;
+      transition: opacity 220ms ease;
+    }
+
+    .glass-card > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .chapter.is-in-view .glass-card {
+      opacity: 1;
+      transform: perspective(1100px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) translateY(0);
+    }
+
+    @media (min-width: 640px) {
+      .chapter {
+        padding: 124px 28px 72px;
+      }
+
+      .glass-card {
+        padding: 44px 42px;
+      }
+    }
+
+    /* Bold, large, poster-style sans-serif typography */
+    .part-kicker {
+      display: inline-block;
+      margin: 0 0 12px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: rgba(255, 255, 255, 0.52);
+      border: 1px solid rgba(255, 255, 255, 0.74);
+      color: var(--c-black);
+    }
+
+    .section-subheading {
+      margin: 0 0 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--c-black);
+      opacity: 0.78;
+    }
+
+    .question-title {
+      margin: 0 0 22px;
+      font-size: clamp(2rem, 5.4vw, 3.35rem);
+      font-weight: 900;
+      line-height: 1.03;
+      letter-spacing: -0.04em;
+      color: var(--c-black);
+    }
+
+    .multi-badge {
+      display: inline-block;
+      margin: -10px 0 18px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: rgba(255, 255, 255, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      color: var(--c-black);
+    }
+
+    /* Numeric input */
+    .numeric-input {
+      width: 100%;
+      padding: 18px 20px;
+      font-family: inherit;
+      font-size: clamp(1.4rem, 3vw, 1.9rem);
+      font-weight: 900;
+      color: var(--c-black);
+      background: rgba(255, 255, 255, 0.45);
+      border: 1.5px solid rgba(255, 255, 255, 0.75);
+      border-radius: 16px;
+      outline: none;
+      transition: background 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
+    }
+
+    .numeric-input::placeholder {
+      color: rgba(18, 18, 18, 0.48);
+      font-weight: 700;
+    }
+
+    .numeric-input:focus {
+      background: rgba(255, 255, 255, 0.78);
+      border-color: var(--c-black);
+      box-shadow: 0 0 0 4px rgba(18, 18, 18, 0.1);
+    }
+
+    /* Option cards */
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-card {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-align: left;
+      padding: 16px 18px;
+      min-height: 60px;
+      font-family: inherit;
+      font-size: clamp(1rem, 2.2vw, 1.15rem);
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      color: var(--c-black);
+      background: var(--glass-bg);
+      border: 1.5px solid var(--glass-border);
+      border-radius: 16px;
+      cursor: pointer;
+      transition:
+        transform 240ms var(--ease-out),
+        background 200ms ease,
+        border-color 200ms ease,
+        box-shadow 200ms ease;
+    }
+
+    .option-card:hover {
+      background: var(--glass-bg-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(18, 18, 18, 0.1);
+    }
+
+    .option-card.is-selected {
+      background: var(--glass-bg-selected);
+      border-color: var(--c-black);
+      box-shadow: 0 12px 28px rgba(18, 18, 18, 0.14);
+    }
+
+    .option-card.is-disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .option-text {
+      flex: 1;
+    }
+
+    .option-check {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid rgba(18, 18, 18, 0.3);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: var(--c-white);
+    }
+
+    .option-card.is-selected .option-check {
+      background: var(--c-black);
+      border-color: var(--c-black);
+    }
+
+    /* Conditional age range */
+    .conditional-panel {
+      margin-top: 14px;
+      padding: 16px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+    }
+
+    .range-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .range-label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 0.75rem;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--c-black);
+    }
+
+    .range-grid .numeric-input {
+      padding: 12px 14px;
+      font-size: 1.15rem;
+    }
+
+    /* Chapter actions */
+    .chapter-actions {
+      margin-top: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px 26px;
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 900;
+      letter-spacing: 0.01em;
+      border-radius: 999px;
+      border: 1.5px solid transparent;
+      cursor: pointer;
+      transition: transform 240ms var(--ease-out), background 200ms ease, box-shadow 200ms ease;
+    }
+
+    .btn-glass {
+      background: rgba(255, 255, 255, 0.36);
+      border-color: rgba(255, 255, 255, 0.65);
+      color: var(--c-black);
+    }
+
+    .btn-glass:hover {
+      background: rgba(255, 255, 255, 0.64);
+      transform: translateY(-2px);
+    }
+
+    .btn-primary {
+      background: var(--c-black);
+      color: var(--c-white);
+      margin-left: auto;
+      box-shadow: 0 12px 26px rgba(18, 18, 18, 0.22);
+    }
+
+    .btn-primary:hover {
+      background: var(--c-coral);
+      color: var(--c-black);
+      transform: translateY(-2px);
+    }
+
+    .error-msg {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(242, 80, 80, 0.22);
+      border: 1.5px solid var(--c-red);
+      color: var(--c-black);
+      font-size: 0.9rem;
+      font-weight: 800;
+    }
+
+    /* Summary chapter */
+    .summary-groups {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: 12px;
+    }
+
+    .summary-group {
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.34);
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      overflow: hidden;
+    }
+
+    .summary-group-title {
+      padding: 10px 16px;
+      font-size: 0.74rem;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      background: rgba(255, 255, 255, 0.42);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.5);
+    }
+
+    .summary-item {
+      padding: 12px 16px;
+      border-bottom: 1px solid rgba(18, 18, 18, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .summary-item:last-child {
+      border-bottom: none;
+    }
+
+    .summary-q {
+      font-size: 0.82rem;
+      font-weight: 700;
+      opacity: 0.75;
+      margin-bottom: 2px;
+    }
+
+    .summary-a {
+      font-size: 1.02rem;
+      font-weight: 900;
+    }
+
+    .summary-a.is-missing {
+      color: #8A1616;
+    }
+
+    .summary-jump-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(18, 18, 18, 0.2);
+      background: rgba(255, 255, 255, 0.6);
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .summary-jump-btn:hover {
+      background: var(--c-white);
+    }
+
+    /* Avatar pair cards in summary & thank-you screen */
+    .avatar-summary-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    @media (min-width: 560px) {
+      .avatar-summary-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .avatar-summary-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.68);
+    }
+
+    .avatar-thumb {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: radial-gradient(circle at 50% 35%, #ffffff 0%, var(--c-cream) 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 8px 18px rgba(18, 18, 18, 0.1);
+      flex-shrink: 0;
+    }
+
+    .avatar-thumb--placeholder {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: rgba(18, 18, 18, 0.55);
+      text-align: center;
+    }
+
+    .avatar-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .avatar-role-label {
+      font-size: 0.72rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      opacity: 0.68;
+      margin-bottom: 2px;
+    }
+
+    .avatar-gender-text {
+      font-size: 0.98rem;
+      font-weight: 900;
+    }
+
+    .thank-you-avatars {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      margin: 0 auto 22px;
+      flex-wrap: wrap;
+    }
+
+    .thank-you-avatar-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .thank-you-avatar-item .avatar-thumb {
+      width: 96px;
+      height: 96px;
+    }
+
+    .thank-you-box {
+      text-align: center;
+      padding: 20px 8px;
+    }
+
+    .thank-you-title {
+      margin: 0 0 12px;
+      font-size: clamp(2.4rem, 7vw, 4rem);
+      font-weight: 900;
+      letter-spacing: -0.05em;
+      line-height: 1;
+    }
+
+    .thank-you-text {
+      margin: 0 auto 24px;
+      max-width: 440px;
+      font-size: 1.08rem;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="parallax-backdrop" aria-hidden="true">
+    <div class="mood-layer mood-layer--1"></div>
+    <div class="mood-layer mood-layer--2"></div>
+    <div class="mood-layer mood-layer--3"></div>
+  </div>
+  <div class="parallax-midground" aria-hidden="true">
+    <div class="orb-track orb-track--one"><div class="parallax-orb parallax-orb--one"></div></div>
+    <div class="orb-track orb-track--two"><div class="parallax-orb parallax-orb--two"></div></div>
+    <div class="orb-track orb-track--three"><div class="parallax-orb parallax-orb--three"></div></div>
+    <div class="orb-track orb-track--four"><div class="parallax-orb parallax-orb--four"></div></div>
+  </div>
+  <div class="paper-grain" aria-hidden="true"></div>
+
+  <header class="progress-header" aria-label="Aurrerapena">
+    <div class="section-pills" id="section-pills"></div>
+    <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+  </header>
+
+  <main class="chapters-wrap" id="chapters-wrap"></main>
+
+  <script>
+    // @ts-check
+    "use strict";
+
+    /**
+     * @typedef {"number" | "single" | "multi"} QuestionType
+     *
+     * @typedef {Object} QuestionDef
+     * @property {string} id
+     * @property {1 | 2} section
+     * @property {string} kicker
+     * @property {string} [sectionSubheading]
+     * @property {string} prompt
+     * @property {string} [badge]
+     * @property {QuestionType} type
+     * @property {string[]} [options]
+     * @property {number} [maxSelect]
+     * @property {string} [placeholder]
+     * @property {number} [min]
+     * @property {number} [max]
+     * @property {string} [conditionalOption]
+     * @property {(answers: FormAnswers) => boolean} [isVisible]
+     */
+
+    /**
+     * @typedef {Object} FormAnswers
+     * @property {string} age
+     * @property {string} wantFamily
+     * @property {string} familyTiming
+     * @property {string} lifestyle
+     * @property {string[]} sharedFuture
+     * @property {string} conflictSelf
+     * @property {string} conflictPartner
+     * @property {string} partnerGender
+     * @property {string} partnerAgePreference
+     * @property {string} partnerAgeMin
+     * @property {string} partnerAgeMax
+     * @property {string[]} topValues
+     */
+
+    const SECTIONS = [
+      { id: 1, title: "2. NOLAKOA ZARA" },
+      { id: 2, title: "4. BIKOTEKIDEA" }
+    ];
+
+    const STEP_PILLS = [
+      { step: 1, title: "1. Zure avatarra", href: "index.html?step=1" },
+      { step: 2, title: "2. Nolakoa zara", href: "GaldetegiaB3.html?part=1" },
+      { step: 3, title: "3. Bikotearen avatarra", href: "index.html?step=3" },
+      { step: 4, title: "4. Bikotekidea", href: "GaldetegiaB3.html?part=2" }
+    ];
+
+    const GENDER_LABELS = {
+      man: "Gizona",
+      woman: "Emakumea",
+      "non-binary": "Ez-bitarra",
+      unspecified: "Zehaztu gabe"
+    };
+
+    const SPECIFIC_AGE_OPTION = "Adin-tarte zehatz bat.";
+    const STORAGE_KEY = "bikote_profila_erantzunak";
+    const FLOW_STORAGE_KEY = "cb_project_esperientzia_v1";
+    const WINDOW_NAME_PREFIX = "CB_PROJECT_STATE:";
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const currentPart = urlParams.get("part") === "2" ? 2 : 1;
+    const currentStep = currentPart === 2 ? 4 : 2;
+
+    /** @type {QuestionDef[]} */
+    const QUESTIONS = [
+      {
+        id: "age",
+        section: 1,
+        kicker: "1. NOLAKOA ZARA",
+        prompt: "Zenbat urte dituzu?",
+        type: "number",
+        placeholder: "17 – 99",
+        min: 17,
+        max: 99
+      },
+      {
+        id: "wantFamily",
+        section: 1,
+        kicker: "1. NOLAKOA ZARA",
+        prompt: "Etorkizunean familia bat osatu nahiko zenuke?",
+        type: "single",
+        options: ["Bai.", "Ez.", "Oraindik ez dakit."]
+      },
+      {
+        id: "familyTiming",
+        section: 1,
+        kicker: "1. NOLAKOA ZARA",
+        prompt: "Noiz aurreikusten duzu familia bat osatzea?",
+        type: "single",
+        options: [
+          "Etorkizun hurbilean.",
+          "5-10 urte barru.",
+          "10 urte baino gehiago barru.",
+          "Oraindik ez dut horretan pentsatu."
+        ],
+        isVisible: (answers) => answers.wantFamily === "Bai."
+      },
+      {
+        id: "lifestyle",
+        section: 1,
+        kicker: "1. NOLAKOA ZARA",
+        prompt: "Zer bizimodu mota nahiago zenuke?",
+        type: "single",
+        options: [
+          "Aktiboa eta abenturazalea.",
+          "Lasaiagoa eta etxekoiagoa.",
+          "Soziala eta planez betea.",
+          "Independentea; gauzak nire erritmora egin nahi ditut."
+        ]
+      },
+      {
+        id: "sharedFuture",
+        section: 1,
+        kicker: "1. NOLAKOA ZARA",
+        prompt: "Nolako etorkizuna partekatu nahiko zenuke zure bikotekidearekin?",
+        badge: "Aukera bat edo gehiago",
+        type: "multi",
+        options: [
+          "Familia bat osatzea.",
+          "Elkarrekin bidaiatzea eta esperientziak bizitzea.",
+          "Bizitza lasaia eta egonkorra izatea.",
+          "Proiektu eta helburu pertsonalak partekatzea."
+        ]
+      },
+      {
+        id: "conflictSelf",
+        section: 1,
+        kicker: "1. NOLAKOA ZARA",
+        prompt: "Nola egiten diezu aurre arazoei edo desadostasunei?",
+        type: "single",
+        options: [
+          "Momentuan bertan hitz eginez.",
+          "Denbora hartuz eta gero hitz eginez.",
+          "Neure kabuz konponduz.",
+          "Gatazka saihestuz."
+        ]
+      },
+      {
+        id: "conflictPartner",
+        section: 1,
+        kicker: "1. NOLAKOA ZARA",
+        prompt: "Nola nahiko zenuke zure bikotekideak desadostasunak kudeatzea?",
+        type: "single",
+        options: [
+          "Arazoei buruz sortzen diren heinean hitz eginez.",
+          "Lasaitzeko denbora hartuz.",
+          "Konponbide batera lasaitasunez iritsiz.",
+          "Gatazka saihestuz."
+        ]
+      },
+      {
+        id: "partnerGender",
+        section: 2,
+        kicker: "2. BIKOTEKIDEA",
+        sectionSubheading: "Zure bikotekide idealaren profila osatzeko.",
+        prompt: "Zein generotako bikotekidea nahiago duzu?",
+        type: "single",
+        options: ["Emakumea.", "Gizona.", "Ez-bitarra.", "Berdin zait."]
+      },
+      {
+        id: "partnerAgePreference",
+        section: 2,
+        kicker: "2. BIKOTEKIDEA",
+        prompt: "Zein adin-tartekoa izatea nahiko zenuke zure bikotekidea?",
+        type: "single",
+        options: [
+          "Ni baino gazteagoa.",
+          "Nire adin ingurukoa.",
+          "Ni baino zaharragoa.",
+          SPECIFIC_AGE_OPTION
+        ],
+        conditionalOption: SPECIFIC_AGE_OPTION
+      },
+      {
+        id: "topValues",
+        section: 2,
+        kicker: "2. BIKOTEKIDEA",
+        prompt: "Zer baloratzen duzu gehien bikotekide batengan?",
+        badge: "Gehienez 2 aukera",
+        type: "multi",
+        maxSelect: 2,
+        options: [
+          "Umore sena.",
+          "Adimena.",
+          "Enpatia.",
+          "Anbizioa.",
+          "Lasaitasuna eta egonkortasuna."
+        ]
+      }
+    ];
+
+    /** Returns an empty FormAnswers state object. */
+    function createInitialAnswers() {
+      return {
+        age: "",
+        wantFamily: "",
+        familyTiming: "",
+        lifestyle: "",
+        sharedFuture: [],
+        conflictSelf: "",
+        conflictPartner: "",
+        partnerGender: "",
+        partnerAgePreference: "",
+        partnerAgeMin: "",
+        partnerAgeMax: "",
+        topValues: []
+      };
+    }
+
+    /** Returns default shared 4-part experience state. */
+    function createDefaultFlowState() {
+      return {
+        selfAvatar: null,
+        partnerAvatar: null,
+        answers: createInitialAnswers(),
+        completedSteps: { 1: false, 2: false, 3: false, 4: false },
+        submitted: false,
+        submittedAt: ""
+      };
+    }
+
+    /** Reads the shared 4-part experience state from localStorage with window.name fallback for file://. */
+    function loadFlowState() {
+      const defaults = createDefaultFlowState();
+      let raw = "";
+      try {
+        raw = localStorage.getItem(FLOW_STORAGE_KEY) || "";
+      } catch (_err) {
+        raw = "";
+      }
+      if (!raw && typeof window.name === "string" && window.name.startsWith(WINDOW_NAME_PREFIX)) {
+        raw = window.name.slice(WINDOW_NAME_PREFIX.length);
+      }
+      if (!raw) return defaults;
+
+      try {
+        const parsed = JSON.parse(raw);
+        return {
+          selfAvatar: parsed.selfAvatar || null,
+          partnerAvatar: parsed.partnerAvatar || null,
+          answers: { ...createInitialAnswers(), ...(parsed.answers || {}) },
+          completedSteps: { ...defaults.completedSteps, ...(parsed.completedSteps || {}) },
+          submitted: Boolean(parsed.submitted),
+          submittedAt: typeof parsed.submittedAt === "string" ? parsed.submittedAt : ""
+        };
+      } catch (_err) {
+        return defaults;
+      }
+    }
+
+    /** Persists the shared 4-part experience state to both localStorage and window.name. */
+    function saveFlowState(nextState) {
+      const serialized = JSON.stringify(nextState);
+      try {
+        localStorage.setItem(FLOW_STORAGE_KEY, serialized);
+      } catch (_err) {
+        // Ignore storage restrictions in private browsing.
+      }
+      try {
+        window.name = WINDOW_NAME_PREFIX + serialized;
+      } catch (_err) {
+        // Ignore window.name restrictions.
+      }
+    }
+
+    const initialFlowState = loadFlowState();
+
+    const state = {
+      activeSection: currentPart,
+      submitted: initialFlowState.submitted && currentPart === 2,
+      /** @type {Record<string, string>} */
+      errors: {},
+      answers: initialFlowState.answers
+    };
+
+    /** Saves current questionnaire answers into the shared experience state. */
+    function persistAnswers(extraPatch = {}) {
+      const latest = loadFlowState();
+      const next = {
+        ...latest,
+        answers: { ...state.answers },
+        completedSteps: { ...latest.completedSteps, ...(extraPatch.completedSteps || {}) },
+        submitted: typeof extraPatch.submitted === "boolean" ? extraPatch.submitted : latest.submitted,
+        submittedAt: typeof extraPatch.submittedAt === "string" ? extraPatch.submittedAt : latest.submittedAt
+      };
+      saveFlowState(next);
+    }
+
+    const sectionPillsEl = document.getElementById("section-pills");
+    const progressTrackEl = document.getElementById("progress-track");
+    const progressFillEl = document.getElementById("progress-fill");
+    const chaptersWrapEl = document.getElementById("chapters-wrap");
+
+    /** Escapes dynamic text for safe HTML insertion. */
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    /** Returns the checkmark SVG icon. */
+    function checkIconSvg() {
+      return '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+    }
+
+    /** Validates an age string against inclusive integer bounds [min, max]. */
+    function parseValidAge(rawValue, min, max) {
+      const trimmed = String(rawValue).trim();
+      if (!trimmed) return { ok: false, reason: "empty" };
+      if (!/^\d+$/.test(trimmed)) return { ok: false, reason: "range" };
+      const num = Number(trimmed);
+      if (!Number.isInteger(num) || num < min || num > max) return { ok: false, reason: "range" };
+      return { ok: true, value: num };
+    }
+
+    /** Validates a single question and returns a Basque error message or "". */
+    function validateQuestion(question) {
+      if (question.type === "number") {
+        const res = parseValidAge(state.answers[question.id], question.min ?? 17, question.max ?? 99);
+        if (!res.ok) {
+          return res.reason === "empty"
+            ? "Sartu zure adina."
+            : "Adinak 17 eta 99 artekoa izan behar du.";
+        }
+        return "";
+      }
+
+      if (question.type === "single") {
+        const selected = state.answers[question.id];
+        if (!selected) return "Hautatu aukera bat.";
+        if (question.conditionalOption && selected === question.conditionalOption) {
+          const minRes = parseValidAge(state.answers.partnerAgeMin, 17, 99);
+          const maxRes = parseValidAge(state.answers.partnerAgeMax, 17, 99);
+          if (!minRes.ok || !maxRes.ok) return "Sartu gutxieneko eta gehieneko adinak (17–99).";
+          if (minRes.value > maxRes.value) return "Gutxieneko adinak ezin du gehienekoa baino handiagoa izan.";
+        }
+        return "";
+      }
+
+      if (question.type === "multi") {
+        const list = state.answers[question.id];
+        if (!Array.isArray(list) || list.length === 0) return "Hautatu gutxienez aukera bat.";
+        return "";
+      }
+
+      return "";
+    }
+
+    /** Returns visible questions across all parts or for the current questionnaire part. */
+    function getVisibleQuestions(sectionFilter = currentPart) {
+      return QUESTIONS.filter((q) => {
+        if (sectionFilter && q.section !== sectionFilter) return false;
+        return q.isVisible ? q.isVisible(state.answers) : true;
+      });
+    }
+
+    /** Smoothly scrolls a chapter element into view (top-aligned for the taller summary). */
+    function scrollToChapter(chapterId) {
+      const target = document.getElementById(chapterId);
+      const block = chapterId === "chapter-summary" ? "start" : "center";
+      target?.scrollIntoView({ behavior: "smooth", block });
+    }
+
+    /** Builds only the current part's question chapters (and summary for Part 2), then syncs UI. */
+    function buildChapters() {
+      document.title = currentPart === 2
+        ? "CB Project — 4. Bikotekidea"
+        : "CB Project — 2. Nolakoa zara";
+
+      const partQuestions = QUESTIONS.filter((q) => q.section === currentPart);
+      const firstQid = partQuestions[0]?.id;
+      const lastQid = partQuestions[partQuestions.length - 1]?.id;
+
+      const questionChaptersHtml = partQuestions.map((q) => {
+        let bodyHtml = "";
+
+        if (q.type === "number") {
+          bodyHtml = `
+            <input
+              id="input-${q.id}"
+              class="numeric-input"
+              type="number"
+              inputmode="numeric"
+              min="${q.min ?? 17}"
+              max="${q.max ?? 99}"
+              placeholder="${escapeHtml(q.placeholder || "")}"
+              autocomplete="off"
+            />
+          `;
+        } else {
+          const optionsHtml = (q.options || [])
+            .map((opt, idx) => {
+              return `
+                <button type="button" class="option-card" data-qid="${q.id}" data-idx="${idx}" aria-pressed="false">
+                  <span class="option-text">${escapeHtml(opt)}</span>
+                  <span class="option-check"></span>
+                </button>
+              `;
+            })
+            .join("");
+
+          const conditionalHtml = q.conditionalOption
+            ? `
+              <div class="conditional-panel" id="conditional-${q.id}" style="display:none;">
+                <div class="range-grid">
+                  <div>
+                    <label class="range-label" for="age-min-input">Gutxienekoa</label>
+                    <input id="age-min-input" class="numeric-input" type="number" inputmode="numeric" min="17" max="99" placeholder="18" />
+                  </div>
+                  <div>
+                    <label class="range-label" for="age-max-input">Gehienekoa</label>
+                    <input id="age-max-input" class="numeric-input" type="number" inputmode="numeric" min="17" max="99" placeholder="35" />
+                  </div>
+                </div>
+              </div>
+            `
+            : "";
+
+          bodyHtml = `<div class="options-list">${optionsHtml}</div>${conditionalHtml}`;
+        }
+
+        const kickerLabel = currentPart === 2 ? "4. BIKOTEKIDEA" : "2. NOLAKOA ZARA";
+        const subheadingHtml = q.sectionSubheading
+          ? `<p class="section-subheading">${escapeHtml(q.sectionSubheading)}</p>`
+          : "";
+        const badgeHtml = q.badge ? `<span class="multi-badge">${escapeHtml(q.badge)}</span>` : "";
+        const backBtnHtml = q.id === firstQid
+          ? `<button type="button" class="btn btn-glass" id="part-back-btn">&larr; Atzera</button>`
+          : "";
+        const nextLabel = currentPart === 1 && q.id === lastQid
+          ? "Hurrengoa: Bikotekidearen avatarra &rarr;"
+          : "Hurrengoa &darr;";
+
+        return `
+          <section class="chapter" id="chapter-${q.id}" data-qid="${q.id}" data-section="${q.section}">
+            <div class="chapter-bg-num" aria-hidden="true">01</div>
+            <div class="glass-card">
+              <span class="part-kicker">${kickerLabel}</span>
+              ${subheadingHtml}
+              <h2 class="question-title">${escapeHtml(q.prompt)}</h2>
+              ${badgeHtml}
+              ${bodyHtml}
+              <div class="error-msg" id="error-${q.id}" style="display:none;" role="alert"></div>
+              <div class="chapter-actions">
+                ${backBtnHtml}
+                <button type="button" class="btn btn-primary" data-next-qid="${q.id}">${nextLabel}</button>
+              </div>
+            </div>
+          </section>
+        `;
+      }).join("");
+
+      const summaryChapterHtml = currentPart === 2
+        ? `
+          <section class="chapter" id="chapter-summary" data-section="3">
+            <div class="glass-card" id="summary-card"></div>
+          </section>
+        `
+        : "";
+
+      chaptersWrapEl.innerHTML = questionChaptersHtml + summaryChapterHtml;
+      attachListeners();
+      attachGlassTilt();
+      syncUI();
+      observeChapters();
+      updateParallax();
+
+      if (window.location.hash) {
+        const hashId = window.location.hash.slice(1);
+        if (document.getElementById(hashId)) {
+          requestAnimationFrame(() => scrollToChapter(hashId));
+        }
+      }
+    }
+
+    /** Adds subtle 3D pointer tilt and light sheen, paused during active scroll and throttled to rAF. */
+    let isActivelyScrolling = false;
+    let scrollVersion = 0;
+    /** @type {number | undefined} */
+    let scrollIdleTimer;
+
+    function attachGlassTilt() {
+      chaptersWrapEl.querySelectorAll(".glass-card").forEach((el) => {
+        const card = /** @type {HTMLElement} */ (el);
+        const maxDeg = card.id === "summary-card" ? 1.1 : 2.6;
+        let tiltRaf = 0;
+        let lastX = 0;
+        let lastY = 0;
+        /** @type {DOMRect | null} */
+        let cachedRect = null;
+        let cachedScrollVersion = -1;
+
+        card.addEventListener("pointerenter", (event) => {
+          if (event.pointerType === "touch") return;
+          cachedRect = card.getBoundingClientRect();
+          cachedScrollVersion = scrollVersion;
+          card.classList.add("is-tilting");
+        });
+
+        card.addEventListener("pointermove", (event) => {
+          if (event.pointerType === "touch" || isActivelyScrolling) return;
+          lastX = event.clientX;
+          lastY = event.clientY;
+
+          if (tiltRaf) return;
+          tiltRaf = requestAnimationFrame(() => {
+            tiltRaf = 0;
+            if (!cachedRect || cachedScrollVersion !== scrollVersion) {
+              cachedRect = card.getBoundingClientRect();
+              cachedScrollVersion = scrollVersion;
+            }
+            const rect = cachedRect;
+            const relX = lastX - rect.left;
+            const relY = lastY - rect.top;
+            const xPct = Math.min(1, Math.max(0, relX / rect.width));
+            const yPct = Math.min(1, Math.max(0, relY / rect.height));
+
+            const rotateY = (xPct - 0.5) * 2 * maxDeg;
+            const rotateX = (0.5 - yPct) * 2 * maxDeg;
+
+            card.style.setProperty("--tilt-x", `${rotateX.toFixed(2)}deg`);
+            card.style.setProperty("--tilt-y", `${rotateY.toFixed(2)}deg`);
+            card.style.setProperty("--sx", `${relX.toFixed(1)}px`);
+            card.style.setProperty("--sy", `${relY.toFixed(1)}px`);
+            card.style.setProperty("--sheen-opacity", "1");
+          });
+        });
+
+        card.addEventListener("pointerleave", () => {
+          if (tiltRaf) {
+            cancelAnimationFrame(tiltRaf);
+            tiltRaf = 0;
+          }
+          cachedRect = null;
+          card.classList.remove("is-tilting");
+          card.style.setProperty("--tilt-x", "0deg");
+          card.style.setProperty("--tilt-y", "0deg");
+          card.style.setProperty("--sheen-opacity", "0");
+        });
+      });
+    }
+
+    /** Wires up click and input listeners across the current part's chapters. */
+    function attachListeners() {
+      const ageInput = /** @type {HTMLInputElement | null} */ (document.getElementById("input-age"));
+      if (ageInput) {
+        ageInput.value = state.answers.age || "";
+        ageInput.addEventListener("input", () => {
+          state.answers.age = ageInput.value;
+          state.errors.age = "";
+          persistAnswers();
+          syncUI();
+        });
+        ageInput.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            advanceFrom("age");
+          }
+        });
+      }
+
+      const minInput = /** @type {HTMLInputElement | null} */ (document.getElementById("age-min-input"));
+      const maxInput = /** @type {HTMLInputElement | null} */ (document.getElementById("age-max-input"));
+      if (minInput) {
+        minInput.value = state.answers.partnerAgeMin || "";
+        minInput.addEventListener("input", () => {
+          state.answers.partnerAgeMin = minInput.value;
+          state.errors.partnerAgePreference = "";
+          persistAnswers();
+          syncUI();
+        });
+      }
+      if (maxInput) {
+        maxInput.value = state.answers.partnerAgeMax || "";
+        maxInput.addEventListener("input", () => {
+          state.answers.partnerAgeMax = maxInput.value;
+          state.errors.partnerAgePreference = "";
+          persistAnswers();
+          syncUI();
+        });
+        maxInput.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            advanceFrom("partnerAgePreference");
+          }
+        });
+      }
+
+      document.getElementById("part-back-btn")?.addEventListener("click", () => {
+        persistAnswers();
+        window.location.href = currentPart === 2 ? "index.html?step=3" : "index.html?step=1";
+      });
+
+      chaptersWrapEl.querySelectorAll("[data-qid][data-idx]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const qid = btn.getAttribute("data-qid");
+          const idx = Number(btn.getAttribute("data-idx"));
+          const question = QUESTIONS.find((item) => item.id === qid);
+          const opt = question?.options?.[idx];
+          if (question && opt) {
+            handleOptionClick(question, opt);
+          }
+        });
+      });
+
+      chaptersWrapEl.querySelectorAll("[data-next-qid]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const qid = btn.getAttribute("data-next-qid");
+          if (qid) advanceFrom(qid);
+        });
+      });
+    }
+
+    /** Updates answer state on option click without rebuilding DOM nodes. */
+    function handleOptionClick(question, optionText) {
+      state.errors[question.id] = "";
+      state.errors.summary = "";
+
+      if (question.type === "single") {
+        state.answers[question.id] = optionText;
+        if (question.id === "wantFamily" && optionText !== "Bai.") {
+          state.answers.familyTiming = "";
+          state.errors.familyTiming = "";
+        }
+        if (question.id === "partnerAgePreference" && optionText !== SPECIFIC_AGE_OPTION) {
+          state.answers.partnerAgeMin = "";
+          state.answers.partnerAgeMax = "";
+        }
+        persistAnswers();
+        syncUI();
+
+        if (question.id === "partnerAgePreference" && optionText === SPECIFIC_AGE_OPTION) {
+          document.getElementById("age-min-input")?.focus();
+        }
+      } else if (question.type === "multi") {
+        const list = Array.isArray(state.answers[question.id]) ? [...state.answers[question.id]] : [];
+        const existingIdx = list.indexOf(optionText);
+        if (existingIdx >= 0) {
+          list.splice(existingIdx, 1);
+          state.answers[question.id] = list;
+        } else if (question.maxSelect && list.length >= question.maxSelect) {
+          state.errors[question.id] = `Gehienez ${question.maxSelect} aukera.`;
+        } else {
+          list.push(optionText);
+          state.answers[question.id] = list;
+        }
+        persistAnswers();
+        syncUI();
+      }
+    }
+
+    /** Validates a question chapter and smoothly scrolls to the next visible chapter or next step. */
+    function advanceFrom(qid) {
+      const question = QUESTIONS.find((q) => q.id === qid);
+      if (!question) return;
+
+      const err = validateQuestion(question);
+      if (err) {
+        state.errors[qid] = err;
+        syncUI();
+        return;
+      }
+
+      state.errors[qid] = "";
+      persistAnswers();
+      syncUI();
+
+      const visible = getVisibleQuestions(currentPart);
+      const idx = visible.findIndex((q) => q.id === qid);
+      if (idx >= 0 && idx < visible.length - 1) {
+        scrollToChapter(`chapter-${visible[idx + 1].id}`);
+        return;
+      }
+
+      if (currentPart === 1) {
+        const firstInvalid = visible.find((q) => validateQuestion(q) !== "");
+        if (firstInvalid) {
+          state.errors[firstInvalid.id] = validateQuestion(firstInvalid);
+          syncUI();
+          scrollToChapter(`chapter-${firstInvalid.id}`);
+          return;
+        }
+        persistAnswers({ completedSteps: { 2: true } });
+        window.location.href = "index.html?step=3";
+      } else {
+        scrollToChapter("chapter-summary");
+      }
+    }
+
+    /** Formats an answer for display on the summary screen. */
+    function formatAnswer(question) {
+      if (question.id === "age") return state.answers.age ? `${state.answers.age} urte` : "";
+      if (question.id === "partnerAgePreference") {
+        if (state.answers.partnerAgePreference === SPECIFIC_AGE_OPTION) {
+          return `${SPECIFIC_AGE_OPTION} (${state.answers.partnerAgeMin} – ${state.answers.partnerAgeMax} urte)`;
+        }
+        return state.answers.partnerAgePreference;
+      }
+      const val = state.answers[question.id];
+      return Array.isArray(val) ? val.join(" · ") : String(val);
+    }
+
+    /** Syncs conditional visibility, selections, error messages, progress header, and summary. */
+    function syncUI() {
+      const partQuestions = QUESTIONS.filter((q) => q.section === currentPart);
+      const visiblePart = getVisibleQuestions(currentPart);
+
+      partQuestions.forEach((q) => {
+        const chapterEl = document.getElementById(`chapter-${q.id}`);
+        if (!chapterEl) return;
+
+        const visibleIdx = visiblePart.findIndex((item) => item.id === q.id);
+        const isVisible = visibleIdx !== -1;
+        chapterEl.classList.toggle("is-hidden", !isVisible);
+
+        const numEl = chapterEl.querySelector(".chapter-bg-num");
+        if (numEl && isVisible) {
+          numEl.textContent = String(visibleIdx + 1).padStart(2, "0");
+        }
+
+        if (q.type !== "number") {
+          const selectedVal = state.answers[q.id];
+          const isMulti = q.type === "multi";
+          const selectedCount = isMulti && Array.isArray(selectedVal) ? selectedVal.length : 0;
+          const maxSelect = q.maxSelect || Infinity;
+
+          chapterEl.querySelectorAll("[data-idx]").forEach((btn) => {
+            const idx = Number(btn.getAttribute("data-idx"));
+            const opt = q.options?.[idx];
+            const isSelected = isMulti
+              ? Array.isArray(selectedVal) && selectedVal.includes(opt)
+              : selectedVal === opt;
+            const isDisabled = isMulti && !isSelected && selectedCount >= maxSelect;
+
+            btn.classList.toggle("is-selected", isSelected);
+            btn.classList.toggle("is-disabled", isDisabled);
+            btn.setAttribute("aria-pressed", isSelected ? "true" : "false");
+
+            const checkEl = btn.querySelector(".option-check");
+            if (checkEl) checkEl.innerHTML = isSelected ? checkIconSvg() : "";
+          });
+
+          if (q.conditionalOption) {
+            const condEl = document.getElementById(`conditional-${q.id}`);
+            if (condEl) {
+              condEl.style.display = selectedVal === q.conditionalOption ? "block" : "none";
+            }
+          }
+        }
+
+        const errEl = document.getElementById(`error-${q.id}`);
+        if (errEl) {
+          const msg = state.errors[q.id] || "";
+          errEl.textContent = msg;
+          errEl.style.display = msg ? "block" : "none";
+        }
+      });
+
+      renderProgressHeader();
+      if (currentPart === 2) {
+        renderSummaryCard(getVisibleQuestions(0));
+      }
+      updateParallax();
+    }
+
+    /** Updates the 4-step sticky progress header based on the current part and overall progress. */
+    function renderProgressHeader() {
+      const visiblePart = getVisibleQuestions(currentPart);
+      const answeredCount = visiblePart.filter((q) => validateQuestion(q) === "").length;
+      const partRatio = visiblePart.length > 0 ? answeredCount / visiblePart.length : 1;
+      const basePct = currentStep === 2 ? 25 : 75;
+      const pct = state.submitted ? 100 : Math.round(basePct + partRatio * 25);
+
+      const flow = loadFlowState();
+      sectionPillsEl.replaceChildren(
+        ...STEP_PILLS.map((item) => {
+          const isActive = item.step === currentStep && !state.submitted;
+          const isDone = state.submitted || (Boolean(flow.completedSteps[item.step]) && !isActive);
+          const isUnlocked =
+            item.step === 1 ||
+            item.step === currentStep ||
+            Boolean(flow.completedSteps[item.step]) ||
+            Boolean(flow.completedSteps[item.step - 1]) ||
+            flow.submitted;
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = ["section-pill", isActive ? "is-active" : "", isDone ? "is-done" : ""]
+            .filter(Boolean)
+            .join(" ");
+          btn.textContent = item.title;
+          btn.disabled = !isUnlocked;
+          if (!isActive && isUnlocked) {
+            btn.addEventListener("click", () => {
+              persistAnswers();
+              window.location.href = item.href;
+            });
+          }
+          return btn;
+        })
+      );
+
+      progressFillEl.style.width = `${pct}%`;
+      progressTrackEl.setAttribute("aria-valuenow", String(pct));
+    }
+
+    /** Renders a single avatar portrait + metadata block for the summary or thank-you card. */
+    function renderAvatarThumbHtml(avatarObj, altText) {
+      if (avatarObj && avatarObj.portraitDataUrl) {
+        return `<img class="avatar-thumb" src="${avatarObj.portraitDataUrl}" alt="${escapeHtml(altText)}" />`;
+      }
+      return `<div class="avatar-thumb avatar-thumb--placeholder">Irudirik ez</div>`;
+    }
+
+    /** Renders the final summary card or the thank-you confirmation inside #summary-card. */
+    function renderSummaryCard(allVisible) {
+      const card = document.getElementById("summary-card");
+      if (!card) return;
+
+      const flow = loadFlowState();
+
+      if (state.submitted) {
+        card.innerHTML = `
+          <div class="thank-you-box">
+            <div class="thank-you-avatars">
+              <div class="thank-you-avatar-item">
+                ${renderAvatarThumbHtml(flow.selfAvatar, "Zure avatarra")}
+                <span>Zu</span>
+              </div>
+              <div class="thank-you-avatar-item">
+                ${renderAvatarThumbHtml(flow.partnerAvatar, "Bikotekidearen avatarra")}
+                <span>Bikotekidea</span>
+              </div>
+            </div>
+            <h2 class="thank-you-title">Eskerrik asko!</h2>
+            <p class="thank-you-text">Zure profila eta avatarrak ondo gorde dira.</p>
+            <button type="button" class="btn btn-glass" id="restart-btn">Berriz hasi</button>
+          </div>
+        `;
+        document.getElementById("restart-btn")?.addEventListener("click", () => {
+          const resetState = createDefaultFlowState();
+          saveFlowState(resetState);
+          try {
+            localStorage.removeItem(STORAGE_KEY);
+          } catch (_err) {
+            // Ignore storage restrictions.
+          }
+          window.location.href = "index.html?step=1";
+        });
+        return;
+      }
+
+      const selfGender = flow.selfAvatar
+        ? GENDER_LABELS[flow.selfAvatar.gender] || "Zehaztu gabe"
+        : "Sortu gabe";
+      const partnerGender = flow.partnerAvatar
+        ? GENDER_LABELS[flow.partnerAvatar.gender] || "Zehaztu gabe"
+        : "Sortu gabe";
+
+      const avatarsHtml = `
+        <div class="avatar-summary-grid">
+          <div class="avatar-summary-card">
+            ${renderAvatarThumbHtml(flow.selfAvatar, "Zure avatarra")}
+            <div class="avatar-meta">
+              <div class="avatar-role-label">1. Zure avatarra</div>
+              <div class="avatar-gender-text">${escapeHtml(selfGender)}</div>
+            </div>
+            <button type="button" class="summary-jump-btn" data-nav-href="index.html?step=1">Aldatu</button>
+          </div>
+          <div class="avatar-summary-card">
+            ${renderAvatarThumbHtml(flow.partnerAvatar, "Bikotekidearen avatarra")}
+            <div class="avatar-meta">
+              <div class="avatar-role-label">3. Bikotekidearen avatarra</div>
+              <div class="avatar-gender-text">${escapeHtml(partnerGender)}</div>
+            </div>
+            <button type="button" class="summary-jump-btn" data-nav-href="index.html?step=3">Aldatu</button>
+          </div>
+        </div>
+      `;
+
+      const groupedHtml = SECTIONS.map((sec) => {
+        const secQuestions = allVisible.filter((q) => q.section === sec.id);
+        const itemsHtml = secQuestions
+          .map((q) => {
+            const err = validateQuestion(q);
+            const display = err ? "Erantzun gabe" : formatAnswer(q);
+            const jumpAttr = sec.id === 1
+              ? `data-nav-href="GaldetegiaB3.html?part=1#chapter-${q.id}"`
+              : `data-jump-id="chapter-${q.id}"`;
+            return `
+              <div class="summary-item">
+                <div>
+                  <div class="summary-q">${escapeHtml(q.prompt)}</div>
+                  <div class="summary-a ${err ? "is-missing" : ""}">${escapeHtml(display)}</div>
+                </div>
+                <button type="button" class="summary-jump-btn" ${jumpAttr}>Aldatu</button>
+              </div>
+            `;
+          })
+          .join("");
+
+        return `
+          <div class="summary-group">
+            <div class="summary-group-title">${escapeHtml(sec.title)}</div>
+            ${itemsHtml}
+          </div>
+        `;
+      }).join("");
+
+      const submitErr = state.errors.summary || "";
+
+      card.innerHTML = `
+        <h2 class="question-title">Zure profila</h2>
+        ${avatarsHtml}
+        <div class="summary-groups">${groupedHtml}</div>
+        <div class="error-msg" style="display:${submitErr ? "block" : "none"};" role="alert">${escapeHtml(submitErr)}</div>
+        <div class="chapter-actions">
+          <button type="button" class="btn btn-primary" id="submit-btn">Bidali</button>
+        </div>
+      `;
+
+      card.querySelectorAll("[data-jump-id]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const targetId = btn.getAttribute("data-jump-id");
+          if (targetId) scrollToChapter(targetId);
+        });
+      });
+
+      card.querySelectorAll("[data-nav-href]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const href = btn.getAttribute("data-nav-href");
+          if (href) {
+            persistAnswers();
+            window.location.href = href;
+          }
+        });
+      });
+
+      document.getElementById("submit-btn")?.addEventListener("click", () => {
+        const visiblePart2 = getVisibleQuestions(2);
+        const invalidPart2 = visiblePart2.find((q) => validateQuestion(q) !== "");
+        if (invalidPart2) {
+          state.errors[invalidPart2.id] = validateQuestion(invalidPart2);
+          state.errors.summary = "Osatu falta diren galderak bidali aurretik.";
+          syncUI();
+          scrollToChapter(`chapter-${invalidPart2.id}`);
+          return;
+        }
+
+        const visiblePart1 = getVisibleQuestions(1);
+        const invalidPart1 = visiblePart1.find((q) => validateQuestion(q) !== "");
+        if (invalidPart1) {
+          state.errors.summary = "Osatu 2. ataleko (Nolakoa zara) falta diren galderak bidali aurretik.";
+          syncUI();
+          return;
+        }
+
+        const submittedAt = new Date().toISOString();
+        persistAnswers({
+          completedSteps: { 2: true, 4: true },
+          submitted: true,
+          submittedAt
+        });
+
+        try {
+          localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify({
+              submittedAt,
+              selfAvatar: flow.selfAvatar,
+              partnerAvatar: flow.partnerAvatar,
+              answers: state.answers
+            })
+          );
+        } catch (_err) {
+          // Ignore storage restrictions in private browsing.
+        }
+
+        state.errors.summary = "";
+        state.submitted = true;
+        syncUI();
+      });
+    }
+
+    /** Tracks near-viewport blur activation, active section, mood shift, and entry reveal. */
+    function observeChapters() {
+      document.body.setAttribute("data-mood", String(currentPart));
+
+      const activeObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            entry.target.classList.toggle("is-in-view", entry.isIntersecting);
+            if (entry.isIntersecting) {
+              const sec = Number(entry.target.getAttribute("data-section"));
+              if (sec) {
+                document.body.setAttribute("data-mood", String(sec));
+                if (sec !== state.activeSection) {
+                  state.activeSection = sec;
+                  renderProgressHeader();
+                }
+              }
+            }
+          });
+        },
+        { rootMargin: "-20% 0px -20% 0px", threshold: 0.05 }
+      );
+
+      // Only chapters near the viewport get backdrop-filter blur and parallax updates.
+      const nearObserver = new IntersectionObserver(
+        (entries) => {
+          let entered = false;
+          entries.forEach((entry) => {
+            entry.target.classList.toggle("is-near", entry.isIntersecting);
+            if (entry.isIntersecting) entered = true;
+          });
+          if (entered) updateParallax();
+        },
+        { rootMargin: "35% 0px 35% 0px", threshold: 0 }
+      );
+
+      chaptersWrapEl.querySelectorAll(".chapter").forEach((ch) => {
+        activeObserver.observe(ch);
+        nearObserver.observe(ch);
+      });
+    }
+
+    /** Drives smooth 60fps scroll parallax across background blurs and near-viewport chapter numerals. */
+    let parallaxScheduled = false;
+    function updateParallax() {
+      parallaxScheduled = false;
+      const scrollY = window.scrollY || window.pageYOffset || 0;
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const scrollProgress = Math.min(1, Math.max(0, scrollY / maxScroll));
+      document.documentElement.style.setProperty("--scroll-progress", scrollProgress.toFixed(4));
+
+      const viewportHalf = window.innerHeight * 0.5;
+      chaptersWrapEl.querySelectorAll(".chapter.is-near:not(.is-hidden)").forEach((chapter) => {
+        const rect = chapter.getBoundingClientRect();
+        const centerOffset = rect.top + rect.height * 0.5 - viewportHalf;
+        const numEl = /** @type {HTMLElement | null} */ (chapter.querySelector(".chapter-bg-num"));
+        if (numEl) {
+          numEl.style.setProperty("--chapter-parallax", `${(centerOffset * 0.36).toFixed(1)}px`);
+        }
+      });
+    }
+
+    window.addEventListener(
+      "scroll",
+      () => {
+        isActivelyScrolling = true;
+        scrollVersion += 1;
+        clearTimeout(scrollIdleTimer);
+        scrollIdleTimer = window.setTimeout(() => {
+          isActivelyScrolling = false;
+        }, 120);
+
+        if (!parallaxScheduled) {
+          parallaxScheduled = true;
+          requestAnimationFrame(updateParallax);
+        }
+      },
+      { passive: true }
+    );
+
+    window.addEventListener("resize", updateParallax, { passive: true });
+
+    buildChapters();
+  </script>
+</body>
+</html>
